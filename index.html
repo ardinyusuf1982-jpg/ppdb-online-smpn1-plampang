@@ -556,11 +556,11 @@
         no_registrasi: p.noReg || '',
         tanggal_daftar: (p.waktuDaftar || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
         nama_siswa: p.nama || '',
-        nisn: p.nisn || '',
+        nisn: p.nisn ? "'" + p.nisn : '',
         jenis_kelamin: p.jk || '',
         asal_sekolah: p.asalSekolah || '',
         jalur: p.jalur || '',
-        kontak_ortu: p.hp || ''
+        kontak_ortu: p.hp ? "'" + p.hp : ''
       };
       try {
         await fetch(APPS_SCRIPT_URL, {
@@ -843,7 +843,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">3. NISN <span class="req">*</span></label>
-              <input type="text" id="p_nisn" class="form-control" required placeholder="10 digit NISN" />
+              <input type="text" id="p_nisn" class="form-control" required inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="NISN harus 10 angka" placeholder="10 digit NISN" />
             </div>
             <div class="form-group">
               <label class="form-label">4. Tempat / Tanggal Lahir <span class="req">*</span></label>
@@ -931,7 +931,10 @@
     function submitPPDB(e) {
       e.preventDefault();
       const list = getPPDB();
-      const nextNum = String(list.length + 1).padStart(4, '0');
+      // Nomor dari waktu + kode acak, agar tidak kembar antar perangkat
+      const d = new Date();
+      const nextNum = [d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]
+        .map(n => String(n).padStart(2, '0')).join('') + '-' + Math.random().toString(36).slice(2, 5).toUpperCase();
       const now = new Date();
       const tgl = now.toISOString().slice(0, 10);
 
